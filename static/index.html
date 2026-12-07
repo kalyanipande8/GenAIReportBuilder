@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>GenAIReportBuilder</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; }
+    pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; }
+    input { width: 100%; padding: 8px; }
+    button { padding: 8px 16px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>GenAIReportBuilder</h1>
+  <p>Minimal real HTML/JS test client calling the real Flask REST API.
+     (React is not available in this environment -- see
+     docs/react_frontend_reference.jsx for the authored-but-unexecuted
+     React component this would be built as.)</p>
+  <input id="q" placeholder="e.g. Are there any anomalies in furnace zone temperature?" />
+  <button onclick="submitQuery()">Ask</button>
+  <h3>Routed source</h3>
+  <pre id="routed"></pre>
+  <h3>Generated report</h3>
+  <pre id="report"></pre>
+
+  <script>
+    async function submitQuery() {
+      const q = document.getElementById('q').value;
+      const res = await fetch('/api/query', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({query: q})
+      });
+      const data = await res.json();
+      document.getElementById('routed').textContent = JSON.stringify(data.routed_to, null, 2);
+      document.getElementById('report').textContent = data.report.summary;
+    }
+  </script>
+</body>
+</html>
